@@ -1,0 +1,12 @@
+{
+  "name": "engine_overheat",
+  "description": "Engine coolant overheat (>115 C) triggering MIL/Overheat lamps and DTC 0x0217",
+  "driver": {
+    "throttle_pct": 45,
+    "brake_pct": 0,
+    "road_friction_mu": 0.95
+  },
+  "fault": "overheat",
+  "attack": "none",
+  "duration_ms": 3000
+}

@@ -1,0 +1,12 @@
+{
+  "name": "flood_attack",
+  "description": "High-frequency 0x100 CAN flood burst testing Gateway rate limiter and IDS",
+  "driver": {
+    "throttle_pct": 35,
+    "brake_pct": 0,
+    "road_friction_mu": 0.95
+  },
+  "fault": "none",
+  "attack": "flood_pt",
+  "duration_ms": 1000
+}

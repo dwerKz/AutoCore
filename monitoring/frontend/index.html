@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoCore - Virtual ECU &amp; CAN IDS Telemetry</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot" id="conn-dot"></span>
+      <h1>AutoCore</h1>
+      <span class="subtitle">Virtual CAN 2.0A ECU Ecosystem &amp; Passive IDS</span>
+    </div>
+    <div class="status-bar">
+      <span id="conn-label" class="badge badge-off">DISCONNECTED</span>
+      <span class="metric-inline">SIM: <strong id="sim-time">0.0 ms</strong></span>
+      <button id="btn-pause" class="btn">Pause</button>
+      <button id="btn-resume" class="btn">Resume</button>
+      <button id="btn-reset" class="btn btn-warn">Reset</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card span-2">
+      <h2>Live Vehicle Telemetry</h2>
+      <div class="kpis">
+        <div class="kpi"><span class="k-label">Speed</span><span class="k-val" id="val-speed">--</span><span class="k-unit">km/h</span></div>
+        <div class="kpi"><span class="k-label">Engine RPM</span><span class="k-val" id="val-rpm">--</span><span class="k-unit">rpm</span></div>
+        <div class="kpi"><span class="k-label">Gear</span><span class="k-val" id="val-gear">--</span><span class="k-unit" id="val-mode">mode --</span></div>
+        <div class="kpi"><span class="k-label">Brake</span><span class="k-val" id="val-brake">--</span><span class="k-unit">bar</span></div>
+        <div class="kpi"><span class="k-label">Coolant</span><span class="k-val" id="val-coolant">--</span><span class="k-unit">°C</span></div>
+        <div class="kpi"><span class="k-label">Active DTCs</span><span class="k-val" id="val-dtcs">--</span><span class="k-unit">total</span></div>
+      </div>
+      <canvas id="telemetry-chart" width="840" height="200"></canvas>
+      <div class="lamps" id="lamps-row">
+        <span class="lamp" id="lamp-mil">MIL</span>
+        <span class="lamp" id="lamp-abs">ABS</span>
+        <span class="lamp" id="lamp-ovr">OVERHEAT</span>
+        <span class="lamp" id="lamp-tmo">COMM TMO</span>
+        <span class="lamp" id="lamp-tcu">TCU LIMP</span>
+        <span class="lamp" id="lamp-sec">SEC ALERT</span>
+        <span class="lamp" id="lamp-abs-act">ABS ACTIVE</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Driver &amp; Road Controls</h2>
+      <label class="ctrl">Throttle: <strong id="lbl-thr">0%</strong>
+        <input type="range" id="in-thr" min="0" max="100" value="0" />
+      </label>
+      <label class="ctrl">Brake: <strong id="lbl-brk">0%</strong>
+        <input type="range" id="in-brk" min="0" max="100" value="0" />
+      </label>
+      <label class="ctrl">Road μ: <strong id="lbl-mu">0.95</strong>
+        <input type="range" id="in-mu" min="0.15" max="1.00" step="0.05" value="0.95" />
+      </label>
+      <div class="btn-row">
+        <button class="btn" id="btn-apply-driver">Apply Inputs</button>
+        <select id="sel-scenario" class="input"></select>
+        <button class="btn btn-primary" id="btn-load-scenario">Load Scenario</button>
+      </div>
+      <div class="btn-row">
+        <select id="sel-fault" class="input">
+          <option value="none">Fault: None</option>
+          <option value="overheat">overheat</option>
+          <option value="engine_sensor">engine_sensor</option>
+          <option value="engine_misfire">engine_misfire</option>
+          <option value="abs_wheel_fl">abs_wheel_fl</option>
+          <option value="tcu_limp">tcu_limp</option>
+          <option value="engine_offline">engine_offline</option>
+          <option value="abs_offline">abs_offline</option>
+        </select>
+        <button class="btn btn-warn" id="btn-fault">Inject Fault</button>
+      </div>
+      <div class="btn-row">
+        <select id="sel-attack" class="input">
+          <option value="none">Attack: None</option>
+          <option value="flood_pt">flood_pt</option>
+          <option value="replay">replay</option>
+          <option value="spoof_crc">spoof_crc</option>
+          <option value="wrong_bus">wrong_bus</option>
+          <option value="unknown_id">unknown_id</option>
+          <option value="anomaly_rpm">anomaly_rpm</option>
+        </select>
+        <button class="btn btn-danger" id="btn-attack">Inject Attack</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>6-ECU Health Matrix</h2>
+      <table class="tbl">
+        <thead><tr><th>ECU</th><th>Health</th><th>DTCs</th></tr></thead>
+        <tbody id="ecu-body"></tbody>
+      </table>
+      <h3>Gateway Counters</h3>
+      <div class="kv-grid" id="gw-stats">
+        <span>PT->CH: <strong id="gw-ptch">0</strong></span>
+        <span>CH->PT: <strong id="gw-chpt">0</strong></span>
+        <span>Policy Drop: <strong id="gw-pol">0</strong></span>
+        <span>Rate Drop: <strong id="gw-rate">0</strong></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>UDS-light Diagnostics (SF)</h2>
+      <div class="btn-row">
+        <select id="sel-uds-ecu" class="input">
+          <option value="2016">ECU_ENGINE (0x7E0)</option>
+          <option value="2017">ECU_TCU (0x7E1)</option>
+          <option value="2018">ECU_ABS (0x7E2)</option>
+          <option value="2019">ECU_DASHBOARD (0x7E3)</option>
+          <option value="2020">ECU_GATEWAY (0x7E4)</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btn-uds-read">0x19 0x02 ReadDTC</button>
+        <button class="btn btn-warn" id="btn-uds-clear">0x14 ClearDTC</button>
+        <button class="btn btn-danger" id="btn-uds-reset">0x11 0x03 SoftReset</button>
+      </div>
+      <pre class="code-box" id="uds-out">No UDS response yet.</pre>
+    </section>
+
+    <section class="card">
+      <h2>IDS Event Feed (ECU_SECURITY)</h2>
+      <div class="kv-grid">
+        <span>Inspected: <strong id="sec-insp">0</strong></span>
+        <span>Events: <strong id="sec-ev">0</strong></span>
+        <span>Confirmed: <strong id="sec-conf">0</strong></span>
+        <span>Max Sev: <strong id="sec-sev">NONE</strong></span>
+      </div>
+      <div class="events-list" id="events-list">
+        <div class="empty">Waiting for live IPC telemetry...</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

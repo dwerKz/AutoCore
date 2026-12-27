@@ -1,0 +1,35 @@
+services:
+  autocore-sim:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.sim
+    container_name: autocore-sim
+    command:
+      - "--ipc"
+      - "/ipc/autocore.sock"
+      - "--realtime"
+      - "--scenario"
+      - "normal_drive"
+    volumes:
+      - autocore_ipc:/ipc
+    restart: unless-stopped
+
+  autocore-monitoring:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.monitoring
+    container_name: autocore-monitoring
+    environment:
+      AUTOCORE_IPC_SOCKET: /ipc/autocore.sock
+      AUTOCORE_WS_POLL_S: "0.10"
+      AUTOCORE_AUTO_STEP_MS: "0"
+    volumes:
+      - autocore_ipc:/ipc
+    ports:
+      - "8000:8000"
+    depends_on:
+      - autocore-sim
+    restart: unless-stopped
+
+volumes:
+  autocore_ipc:

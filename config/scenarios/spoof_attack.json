@@ -1,0 +1,12 @@
+{
+  "name": "spoof_attack",
+  "description": "Spoofed 0x100 frame with corrupted CRC-8 SAE J1850",
+  "driver": {
+    "throttle_pct": 35,
+    "brake_pct": 0,
+    "road_friction_mu": 0.95
+  },
+  "fault": "none",
+  "attack": "spoof_crc",
+  "duration_ms": 1000
+}

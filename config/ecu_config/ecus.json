@@ -1,0 +1,58 @@
+{
+  "ecus": [
+    {
+      "id": 0,
+      "name": "ECU_ENGINE",
+      "bus": "powertrain",
+      "heartbeat_id": "0x410",
+      "heartbeat_period_ms": 250,
+      "uds_req_id": "0x7E0",
+      "uds_resp_id": "0x7E8"
+    },
+    {
+      "id": 1,
+      "name": "ECU_TCU",
+      "bus": "powertrain",
+      "heartbeat_id": "0x411",
+      "heartbeat_period_ms": 250,
+      "uds_req_id": "0x7E1",
+      "uds_resp_id": "0x7E9"
+    },
+    {
+      "id": 2,
+      "name": "ECU_ABS",
+      "bus": "chassis",
+      "heartbeat_id": "0x412",
+      "heartbeat_period_ms": 250,
+      "uds_req_id": "0x7E2",
+      "uds_resp_id": "0x7EA"
+    },
+    {
+      "id": 3,
+      "name": "ECU_DASHBOARD",
+      "bus": "chassis",
+      "heartbeat_id": "0x413",
+      "heartbeat_period_ms": 250,
+      "uds_req_id": "0x7E3",
+      "uds_resp_id": "0x7EB"
+    },
+    {
+      "id": 4,
+      "name": "ECU_GATEWAY",
+      "bus": "both",
+      "heartbeat_id": "0x414",
+      "heartbeat_period_ms": 250,
+      "uds_req_id": "0x7E4",
+      "uds_resp_id": "0x7EC"
+    },
+    {
+      "id": 5,
+      "name": "ECU_SECURITY",
+      "bus": "passive_both",
+      "heartbeat_id": "0x415",
+      "heartbeat_period_ms": 250,
+      "uds_req_id": "0x7E5",
+      "uds_resp_id": "0x7ED"
+    }
+  ]
+}

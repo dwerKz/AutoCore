@@ -1,0 +1,66 @@
+name: AutoCore Phase 1 CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
+
+jobs:
+  unit-inmem-sanitizers:
+    name: Build & Unit Tests (${{ matrix.compiler }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [ gcc, clang ]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build python3 gcc clang
+
+      - name: Validate configs and DBC layout
+        run: python3 scripts/validate_configs.py
+
+      - name: Configure (C11 + ASan + UBSan)
+        env:
+          CC: ${{ matrix.compiler }}
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DAUTOCORE_ENABLE_SANITIZERS=ON \
+            -DAUTOCORE_BUILD_TESTS=ON
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Run CTest (in-memory backend)
+        run: ctest --test-dir build --output-on-failure
+
+  socketcan-check:
+    name: SocketCAN Interface Availability Check (non-blocking if kernel lacks vcan)
+    runs-on: ubuntu-latest
+    needs: unit-inmem-sanitizers
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check vcan module availability
+        run: |
+          if sudo modprobe vcan 2>/dev/null; then
+            echo "VCAN_AVAILABLE=1" >> "$GITHUB_ENV"
+            sudo ip link add dev vcan0 type vcan || true
+            sudo ip link set up vcan0
+            sudo ip link add dev vcan1 type vcan || true
+            sudo ip link set up vcan1
+            ip link show vcan0 vcan1
+          else
+            echo "VCAN_AVAILABLE=0" >> "$GITHUB_ENV"
+            echo "vcan kernel module unavailable on this runner; skipping live SocketCAN test."
+          fi

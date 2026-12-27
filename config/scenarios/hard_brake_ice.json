@@ -1,0 +1,12 @@
+{
+  "name": "hard_brake_ice",
+  "description": "Hard braking on low-friction ice (mu=0.22) triggering ABS modulation",
+  "driver": {
+    "throttle_pct": 0,
+    "brake_pct": 95,
+    "road_friction_mu": 0.22
+  },
+  "fault": "none",
+  "attack": "none",
+  "duration_ms": 2000
+}

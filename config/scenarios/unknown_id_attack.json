@@ -1,0 +1,12 @@
+{
+  "name": "unknown_id_attack",
+  "description": "Unauthorized CAN ID 0x666 injected onto Chassis bus",
+  "driver": {
+    "throttle_pct": 30,
+    "brake_pct": 0,
+    "road_friction_mu": 0.95
+  },
+  "fault": "none",
+  "attack": "unknown_id",
+  "duration_ms": 1000
+}

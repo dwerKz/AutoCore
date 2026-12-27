@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-sanitizers:
+    name: Build & Verify (${{ matrix.compiler }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [ gcc, clang ]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build python3 gcc clang
+
+      - name: Validate DBC and JSON configs
+        run: python3 scripts/validate_configs.py
+
+      - name: Syntax-check monitoring backend
+        run: python3 -m py_compile monitoring/backend/ipc_client.py monitoring/backend/app.py
+
+      - name: Configure (C11 + -Werror + ASan + UBSan)
+        env:
+          CC: ${{ matrix.compiler }}
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DAUTOCORE_ENABLE_SANITIZERS=ON \
+            -DAUTOCORE_BUILD_TESTS=ON
+
+      - name: Build all targets
+        run: cmake --build build --parallel
+
+      - name: Run CTest
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Smoke-test CLI scenarios
+        run: |
+          for sc in normal_drive hard_brake_ice engine_overheat ecu_comm_loss \
+                    flood_attack replay_attack spoof_attack wrong_bus_attack \
+                    anomaly_attack unknown_id_attack; do
+            ./build/autocore_runner --scenario "$sc" --duration-ms 1000
+          done
+
+      - name: Verify Python-to-C11 IPC integration
+        run: |
+          python3 - <<'PY'
+          import os, subprocess, sys, time
+          sock = "/tmp/autocore_ci.sock"
+          if os.path.exists(sock):
+              os.unlink(sock)
+          proc = subprocess.Popen(["./build/autocore_runner", "--ipc", sock, "--scenario", "normal_drive"])
+          try:
+              for _ in range(40):
+                  if os.path.exists(sock):
+                      break
+                  time.sleep(0.05)
+              sys.path.insert(0, "monitoring/backend")
+              from ipc_client import AutoCoreIPCClient
+              cli = AutoCoreIPCClient(socket_path=sock, timeout_s=2.0)
+              t1 = cli.step(2000)
+              assert t1["vehicle_speed_kmh"] > 10.0
+              tp1 = cli.pause()
+              tp2 = cli.step(1000)
+              assert tp1["sim_time_ms"] == tp2["sim_time_ms"]
+              cli.resume()
+              cli.inject_fault("overheat")
+              cli.step(300)
+              tu = cli.send_uds(req_id=0x7E0, sid=0x19, sub=0x02, mask=0x09)
+              assert tu["last_uds"]["resp_id"] == "0x7E8"
+              cli.request({"cmd": "quit"})
+              cli.close()
+          finally:
+              proc.wait(timeout=5)
+          PY
+
+  release-benchmark:
+    name: Release Benchmark (-O2)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run -O2 benchmark build
+        run: make bench

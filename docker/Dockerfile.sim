@@ -1,0 +1,32 @@
+FROM debian:bookworm-slim AS builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    cmake \
+    ninja-build \
+    git \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src
+COPY . .
+
+RUN cmake -S . -B /build -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DAUTOCORE_ENABLE_SANITIZERS=OFF \
+    -DAUTOCORE_BUILD_TESTS=OFF \
+    -DAUTOCORE_ENABLE_SOCKETCAN=ON \
+    && cmake --build /build --target autocore_runner --parallel
+
+FROM debian:bookworm-slim AS runtime
+
+RUN groupadd -r autocore && useradd -r -g autocore autocore \
+    && mkdir -p /ipc && chown autocore:autocore /ipc
+
+COPY --from=builder /build/autocore_runner /usr/local/bin/autocore_runner
+
+USER autocore
+VOLUME ["/ipc"]
+
+ENTRYPOINT ["/usr/local/bin/autocore_runner"]
+CMD ["--ipc", "/ipc/autocore.sock", "--realtime", "--scenario", "normal_drive"]

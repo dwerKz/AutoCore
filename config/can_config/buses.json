@@ -1,0 +1,32 @@
+{
+  "buses": [
+    {
+      "id": 0,
+      "name": "powertrain",
+      "socketcan_if": "vcan0",
+      "bitrate_nominal_bps": 500000,
+      "nodes": [
+        "ECU_ENGINE",
+        "ECU_TCU",
+        "ECU_GATEWAY"
+      ],
+      "passive_taps": [
+        "ECU_SECURITY"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "chassis",
+      "socketcan_if": "vcan1",
+      "bitrate_nominal_bps": 500000,
+      "nodes": [
+        "ECU_ABS",
+        "ECU_DASHBOARD",
+        "ECU_GATEWAY"
+      ],
+      "passive_taps": [
+        "ECU_SECURITY"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "anomaly_attack",
+  "description": "Physically implausible engine RPM (>8000) with valid E2E CRC",
+  "driver": {
+    "throttle_pct": 35,
+    "brake_pct": 0,
+    "road_friction_mu": 0.95
+  },
+  "fault": "none",
+  "attack": "anomaly_rpm",
+  "duration_ms": 1000
+}

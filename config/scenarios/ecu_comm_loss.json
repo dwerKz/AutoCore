@@ -1,0 +1,12 @@
+{
+  "name": "ecu_comm_loss",
+  "description": "ECU_ENGINE goes offline causing TCU limp-home and Dashboard stale-speed SNA",
+  "driver": {
+    "throttle_pct": 40,
+    "brake_pct": 0,
+    "road_friction_mu": 0.95
+  },
+  "fault": "engine_offline",
+  "attack": "none",
+  "duration_ms": 1500
+}

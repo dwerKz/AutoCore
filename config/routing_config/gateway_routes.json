@@ -1,0 +1,132 @@
+{
+  "default_policy": "DROP",
+  "rate_limit_factor": 1.5,
+  "allowlist": [
+    {
+      "can_id": "0x080",
+      "name": "BRAKE_ABS_STATUS",
+      "src_bus": "chassis",
+      "dst_bus": "powertrain",
+      "nominal_period_ms": 20,
+      "max_rate_hz": 75
+    },
+    {
+      "can_id": "0x084",
+      "name": "WHEEL_SPEEDS",
+      "src_bus": "chassis",
+      "dst_bus": "powertrain",
+      "nominal_period_ms": 20,
+      "max_rate_hz": 75
+    },
+    {
+      "can_id": "0x100",
+      "name": "ENGINE_STATUS",
+      "src_bus": "powertrain",
+      "dst_bus": "chassis",
+      "nominal_period_ms": 50,
+      "max_rate_hz": 30
+    },
+    {
+      "can_id": "0x104",
+      "name": "ENGINE_THERMAL_FUEL",
+      "src_bus": "powertrain",
+      "dst_bus": "chassis",
+      "nominal_period_ms": 500,
+      "max_rate_hz": 3
+    },
+    {
+      "can_id": "0x200",
+      "name": "TRANSMISSION_STATUS",
+      "src_bus": "powertrain",
+      "dst_bus": "chassis",
+      "nominal_period_ms": 50,
+      "max_rate_hz": 30
+    },
+    {
+      "can_id": "0x410",
+      "name": "HB_ENGINE",
+      "src_bus": "powertrain",
+      "dst_bus": "chassis",
+      "nominal_period_ms": 250,
+      "max_rate_hz": 6
+    },
+    {
+      "can_id": "0x411",
+      "name": "HB_TCU",
+      "src_bus": "powertrain",
+      "dst_bus": "chassis",
+      "nominal_period_ms": 250,
+      "max_rate_hz": 6
+    },
+    {
+      "can_id": "0x412",
+      "name": "HB_ABS",
+      "src_bus": "chassis",
+      "dst_bus": "powertrain",
+      "nominal_period_ms": 250,
+      "max_rate_hz": 6
+    },
+    {
+      "can_id": "0x7DF",
+      "name": "UDS_FUNC_REQ",
+      "src_bus": "chassis",
+      "dst_bus": "powertrain",
+      "nominal_period_ms": 0,
+      "max_rate_hz": 20
+    },
+    {
+      "can_id": "0x7E0",
+      "name": "UDS_ENGINE_REQ",
+      "src_bus": "chassis",
+      "dst_bus": "powertrain",
+      "nominal_period_ms": 0,
+      "max_rate_hz": 20
+    },
+    {
+      "can_id": "0x7E1",
+      "name": "UDS_TCU_REQ",
+      "src_bus": "chassis",
+      "dst_bus": "powertrain",
+      "nominal_period_ms": 0,
+      "max_rate_hz": 20
+    },
+    {
+      "can_id": "0x7E8",
+      "name": "UDS_ENGINE_RESP",
+      "src_bus": "powertrain",
+      "dst_bus": "chassis",
+      "nominal_period_ms": 0,
+      "max_rate_hz": 20
+    },
+    {
+      "can_id": "0x7E9",
+      "name": "UDS_TCU_RESP",
+      "src_bus": "powertrain",
+      "dst_bus": "chassis",
+      "nominal_period_ms": 0,
+      "max_rate_hz": 20
+    }
+  ],
+  "explicit_blocklist": [
+    {
+      "can_id": "0x400",
+      "reason": "Dashboard status stays local on chassis bus"
+    },
+    {
+      "can_id": "0x413",
+      "reason": "Dashboard heartbeat stays local on chassis bus"
+    },
+    {
+      "can_id": "0x414",
+      "reason": "Gateway emits separate local heartbeats per bus"
+    },
+    {
+      "can_id": "0x415",
+      "reason": "Security heartbeat stays local on chassis bus"
+    },
+    {
+      "can_id": "0x500",
+      "reason": "Security summary stays local on chassis bus"
+    }
+  ]
+}
