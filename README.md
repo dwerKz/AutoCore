@@ -16,6 +16,17 @@ AutoCore is a modular **Embedded C11** automotive ECU ecosystem, dual-bus CAN 2.
 | **Web Dashboard (`monitoring/`)** | `ipc_client.py` (Python stdlib UDS client), FastAPI + WebSocket bridge (`app.py`), offline HTML/CSS/JS Canvas UI |
 | **Tests & Tooling (`testing/`, `docker/`, `scripts/`)** | `test_can_protocol.c` (Unity), `test_system_integration.c` (11/11), ASan+UBSan, `-O2` 60 s benchmark, `CMakeLists.txt`, `Makefile`, Dockerfiles + Compose, GitHub Actions CI |
 
+## Screenshots
+
+### Live Telemetry Dashboard (`normal_drive`)
+![AutoCore normal drive dashboard](docs/images/dashboard-normal.png)
+
+### Active IDS Detection & UDS Diagnostics (`wrong_bus` + `overheat`)
+![AutoCore IDS alerts and UDS ReadDTC](docs/images/dashboard-ids-uds.png)
+
+### CLI Scenarios (`autocore_runner`)
+![AutoCore CLI scenario outputs](docs/images/cli-output.png)
+
 ## Repository Layout
 
 - `firmware/common/` - Portable C11 types, HAL & CAN transport interfaces, E2E protection, fixed-size in-memory bus, codecs, shared DTC/periodic/comm-monitor/UDS helpers.
@@ -30,7 +41,7 @@ AutoCore is a modular **Embedded C11** automotive ECU ecosystem, dual-bus CAN 2.
 - `testing/unit/` - `test_can_protocol.c` (Unity) and `test_system_integration.c` (standalone C11 unit/integration/security/benchmark suite).
 - `docker/` - `Dockerfile.sim`, `Dockerfile.monitoring`, `docker-compose.yml`.
 - `scripts/` - `build_and_test.sh`, `validate_configs.py`, `setup_vcan.sh`.
-- `docs/` - [Architecture](docs/architecture/ARCHITECTURE.md), [diagrams](docs/architecture/DIAGRAMS.md), [CAN matrix](docs/can_protocol/CAN_MATRIX.md), [ECU design](docs/ecu_design/README.md), [security notes](docs/security/README.md), [protocol tests](docs/testing/PROTOCOL_TESTS.md), [verification report](docs/testing/VERIFICATION.md), and [benchmarks](docs/benchmarks/BENCHMARKS.md).
+- `docs/` - [Architecture](docs/architecture/ARCHITECTURE.md), [diagrams](docs/architecture/DIAGRAMS.md), [CAN matrix](docs/can_protocol/CAN_MATRIX.md), [ECU design](docs/ecu_design/README.md), [security notes](docs/security/README.md), [protocol tests](docs/testing/PROTOCOL_TESTS.md), [verification report](docs/testing/VERIFICATION.md), and [benchmarks](docs/benchmarks/BENCHMARKS.md) (`docs/images/` holds the README screenshots).
 
 ## Quick Start (Linux / WSL2)
 
