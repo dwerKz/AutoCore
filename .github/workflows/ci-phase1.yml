@@ -54,12 +54,18 @@ jobs:
       - name: Check vcan module availability
         run: |
           if sudo modprobe vcan 2>/dev/null; then
-            echo "VCAN_AVAILABLE=1" >> "$GITHUB_ENV"
-            sudo ip link add dev vcan0 type vcan || true
-            sudo ip link set up vcan0
-            sudo ip link add dev vcan1 type vcan || true
-            sudo ip link set up vcan1
-            ip link show vcan0 vcan1
+            sudo ip link add dev vcan0 type vcan 2>/dev/null || true
+            sudo ip link add dev vcan1 type vcan 2>/dev/null || true
+
+            if sudo ip link set up vcan0 2>/dev/null && \
+               sudo ip link set up vcan1 2>/dev/null; then
+              echo "VCAN_AVAILABLE=1" >> "$GITHUB_ENV"
+              ip link show dev vcan0
+              ip link show dev vcan1
+            else
+              echo "VCAN_AVAILABLE=0" >> "$GITHUB_ENV"
+              echo "VCAN interfaces are unavailable on this runner; skipping live SocketCAN test."
+            fi
           else
             echo "VCAN_AVAILABLE=0" >> "$GITHUB_ENV"
             echo "vcan kernel module unavailable on this runner; skipping live SocketCAN test."
